@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth bg-black text-white">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rohit Kumar | Agentic AI Engineer</title>
+    <meta name="description" content="Masters from IIT Kharagpur | Agentic AI & Computer Vision Specialist">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Space Grotesk', 'sans-serif'],
+                        display: ['Rajdhani', 'sans-serif'],
+                    },
+                    colors: {
+                        accent: '#00f3ff', // Cyan Neon
+                        'accent-glow': '#00f3ff80',
+                        secondary: '#7000df',
+                    },
+                    animation: {
+                        'spin-slow': 'spin 20s linear infinite',
+                        'scan': 'scan 2s linear infinite',
+                        'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'fade-in': 'fadeIn 1s ease-out forwards',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        scan: {
+                            '0%': { transform: 'translateY(-100%)' },
+                            '100%': { transform: 'translateY(100%)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --cursor-size: 20px;
+        }
+
+        body {
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* Boot Loader */
+        #boot-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 2rem;
+            font-family: 'Courier New', monospace;
+            color: #00f3ff;
+        }
+        .boot-text {
+            opacity: 0;
+        }
+
+        /* Custom Cursor */
+        #cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--cursor-size);
+            height: var(--cursor-size);
+            border: 1px solid #00f3ff;
+            background: rgba(0, 243, 255, 0.1);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+            mix-blend-mode: screen;
+            box-shadow: 0 0 10px #00f3ff;
+        }
+        #cursor.hovered {
+            width: 60px;
+            height: 60px;
+            background-color: rgba(0, 243, 255, 0.2);
+            mix-blend-mode: normal;
+        }
+
+        /* Neural Network Canvas */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.3;
+        }
+
+        /* 3D Tilt Card */
+        .tilt-card {
+            transform-style: preserve-3d;
+            transform: perspective(1000px);
+        }
+        .tilt-inner {
+            transform: translateZ(30px);
+        }
+
+        /* Holographic Card */
+        .holo-card {
+            background: rgba(10, 10, 10, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 243, 255, 0.1);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.05);
+            transition: all 0.3s ease;
+            overflow: hidden;
+            position: relative;
+        }
+        .holo-card:hover {
+            border-color: rgba(0, 243, 255, 0.5);
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.2);
+        }
+        .scan-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 20%;
+            background: linear-gradient(to bottom, transparent, rgba(0, 243, 255, 0.2), transparent);
+            animation: scan 3s linear infinite;
+            pointer-events: none;
+        }
+
+        /* Glitch Text */
+        .glitch {
+            position: relative;
+        }
+        .glitch::before, .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .glitch::before {
+            left: 2px;
+            text-shadow: -1px 0 #ff00c1;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 5s infinite linear alternate-reverse;
+        }
+        .glitch::after {
+            left: -2px;
+            text-shadow: -1px 0 #00fff9;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim2 5s infinite linear alternate-reverse;
+        }
+        @keyframes glitch-anim {
+            0% { clip: rect(10px, 9999px, 30px, 0); }
+            20% { clip: rect(60px, 9999px, 80px, 0); }
+            40% { clip: rect(20px, 9999px, 90px, 0); }
+            60% { clip: rect(80px, 9999px, 10px, 0); }
+            80% { clip: rect(40px, 9999px, 50px, 0); }
+            100% { clip: rect(70px, 9999px, 30px, 0); }
+        }
+        @keyframes glitch-anim2 {
+            0% { clip: rect(80px, 9999px, 10px, 0); }
+            20% { clip: rect(30px, 9999px, 60px, 0); }
+            40% { clip: rect(10px, 9999px, 90px, 0); }
+            60% { clip: rect(50px, 9999px, 20px, 0); }
+            80% { clip: rect(90px, 9999px, 40px, 0); }
+            100% { clip: rect(20px, 9999px, 70px, 0); }
+        }
+
+        .clip-path-hexagon {
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+        }
+
+        /* Background Animation */
+        @keyframes ken-burns {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.15); }
+        }
+
+        /* GIFs/Backgrounds */
+        .bg-matrix, .bg-brain, .bg-code, .bg-scan {
+            background-size: cover;
+            background-position: center;
+            opacity: 0.6;
+            transition: opacity 0.3s;
+        }
+
+        .bg-matrix {
+            /* Agentic AI - Network Nodes (Professional) */
+            background-image: url('https://images.unsplash.com/photo-1677442136019-21780ecad995?q=80&w=2832&auto=format&fit=crop'); 
+        }
+        .bg-brain {
+            /* MRI Segmentation - Medical Scan (Professional) */
+            background-image: url('https://images.unsplash.com/photo-1530497610245-94d3c16cda28?q=80&w=2664&auto=format&fit=crop');
+        }
+        .bg-code {
+            /* NLP Tokenization - Text Analysis (Professional) */
+            background-image: url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=2670&auto=format&fit=crop');
+        }
+        .bg-scan {
+            /* Depth Completion - Abstract Topographic Depth Map (Professional) */
+            background-image: url('https://www.kujason.com/img/publications/ip_basic/depth_map_comparison.png?q=tbn:ANd9GcT23m5i1VCutS3EKQyUJpCgmxQQr-ls4PsL1Q&s?q=80&w=2670&auto=format&fit=crop');
+        }
+
+        /* Mobile Menu */
+        #mobile-menu {
+            transition: all 0.3s ease;
+            transform-origin: top;
+        }
+        #mobile-menu.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scaleY(0);
+        }
+        
+        /* Responsive Fixes */
+        @media (max-width: 1024px) {
+            .text-9xl { font-size: 5rem; }
+            .px-20 { padding-left: 2rem; padding-right: 2rem; }
+        }
+
+        @media (max-width: 768px) {
+            .text-9xl { font-size: 3.5rem; line-height: 1; }
+            .text-8xl { font-size: 3rem; line-height: 1; }
+            .text-6xl { font-size: 2.5rem; line-height: 1; }
+            
+            /* Disable heavy animations on mobile */
+            .tilt-card { transform: none !important; }
+            #cursor { display: none; }
+            body { cursor: auto; }
+            
+            /* Stack layout */
+            .flex-row { flex-direction: column; }
+            .md\:w-1\/2 { width: 100%; }
+            
+            /* Navigation */
+            nav { padding: 1rem; }
+            .hidden.md\:flex { display: none; }
+            #mobile-menu-btn { display: block; }
+            
+            /* Spacing */
+            section { padding-top: 4rem; padding-bottom: 4rem; }
+            .px-20 { padding-left: 1.5rem; padding-right: 1.5rem; }
+        }
+    </style>
+</head>
+<body class="bg-black text-gray-200 selection:bg-accent selection:text-black">
+
+    <!-- Boot Sequence -->
+    <div id="boot-screen">
+        <div class="max-w-2xl">
+            <div id="boot-log" class="text-sm md:text-base space-y-1 text-green-500 font-mono"></div>
+        </div>
+    </div>
+
+    <!-- Backgrounds -->
+    <div id="canvas-container"></div>
+    <div id="cursor"></div>
+
+    <!-- Nav -->
+    <nav class="fixed top-0 w-full z-50 px-6 py-6 flex justify-between items-center backdrop-blur-sm border-b border-white/5 bg-black/50">
+        <div class="flex items-center gap-2">
+            <div class="w-3 h-3 bg-accent rounded-full animate-pulse"></div>
+            <a href="#" class="text-2xl font-display font-bold tracking-widest hoverable glitch" data-text="ROHIT KUMAR">ROHIT KUMAR</a>
+        </div>
+        
+        <!-- Desktop Menu -->
+        <div class="hidden md:flex gap-8">
+            <a href="#about" class="hoverable text-xs font-mono uppercase tracking-widest hover:text-accent transition-colors">[ About ]</a>
+            <a href="#skills" class="hoverable text-xs font-mono uppercase tracking-widest hover:text-accent transition-colors">[ Skills ]</a>
+            <a href="#projects" class="hoverable text-xs font-mono uppercase tracking-widest hover:text-accent transition-colors">[ Projects ]</a>
+            <a href="mailto:rohitobrai11@gmail.com" class="hoverable text-xs font-mono uppercase tracking-widest text-accent border border-accent/50 px-4 py-1 rounded hover:bg-accent hover:text-black transition-all">Connect_</a>
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn" class="text-white text-2xl hidden md:hidden">
+            <i class="fas fa-bars"></i>
+        </button>
+    </nav>
+
+    <!-- Mobile Dropdown -->
+    <div id="mobile-menu" class="fixed top-20 left-0 w-full bg-black/90 backdrop-blur-xl border-b border-white/10 z-40 hidden flex flex-col p-6 space-y-4">
+        <a href="#about" class="text-lg font-mono text-gray-300 hover:text-accent border-b border-white/5 pb-2">01. ABOUT</a>
+        <a href="#skills" class="text-lg font-mono text-gray-300 hover:text-accent border-b border-white/5 pb-2">02. SKILLS</a>
+        <a href="#projects" class="text-lg font-mono text-gray-300 hover:text-accent border-b border-white/5 pb-2">03. PROJECTS</a>
+        <a href="mailto:rohitobrai11@gmail.com" class="text-lg font-mono text-accent pt-2">>> INITIATE CONTACT</a>
+    </div>
+
+    <main class="relative z-10">
+        
+        <!-- Hero -->
+        <section class="min-h-screen flex flex-col justify-center px-6 md:px-20 pt-20 relative overflow-hidden">
+            <!-- Decorative Elements -->
+            <div class="absolute top-1/4 right-0 w-96 h-96 bg-accent/10 rounded-full blur-[100px] pointer-events-none"></div>
+            
+            <div class="max-w-6xl z-10">
+                <div class="flex items-center gap-2 text-accent font-mono text-sm mb-4 animate-fade-in">
+                    <i class="fas fa-terminal"></i> SYSTEM.ROOT.USER
+                </div>
+                
+                <h1 class="text-6xl md:text-9xl font-display font-bold leading-[0.85] mb-8 uppercase">
+                    Architecting <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-gray-400 to-gray-600">Agentic</span> <br>
+                    Intelligence
+                </h1>
+                
+                <div class="flex flex-col md:flex-row gap-16 items-start mt-12">
+                    <div class="md:w-1/2 relative">
+                        <div class="absolute -left-4 top-0 w-1 h-full bg-gradient-to-b from-accent to-transparent"></div>
+                        <p class="text-xl text-gray-300 leading-relaxed font-light pl-6">
+                            I am <strong class="text-white">Rohit Kumar</strong>, an AI Engineer and <strong class="text-accent">Masters from IIT Kharagpur</strong>. 
+                            I specialize in building autonomous Agentic Systems and advanced Computer Vision pipelines that bridge the gap between research and reality.
+                        </p>
+                        
+                        <div class="flex gap-6 mt-10 pl-6">
+                            <a href="#projects" class="group flex items-center gap-3 bg-white text-black px-8 py-3 font-bold hover:bg-accent transition-colors hoverable">
+                                INITIALIZE_PROJECTS <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                            <!-- Hexagonal Holographic Profile -->
+                    <div class="md:w-1/2 w-full flex justify-center perspective-1000">
+                        <div class="tilt-card w-80 h-80 relative group hoverable">
+                            <!-- Rotating Rings -->
+                            <div class="absolute inset-0 border border-accent/30 rounded-full animate-[spin_10s_linear_infinite] scale-125 opacity-50 border-t-transparent border-b-transparent"></div>
+                            <div class="absolute inset-0 border border-dashed border-purple-500/30 rounded-full animate-[spin_15s_linear_infinite_reverse] scale-110 opacity-50"></div>
+                            
+                            <!-- Hexagon Container -->
+                            <div class="absolute inset-0 z-10 transition-transform duration-500 group-hover:scale-105">
+                                <!-- Clipped Image -->
+                                <div class="absolute inset-0 bg-black clip-path-hexagon">
+                                    <img src="./rohit.jpeg" alt="Rohit" class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity grayscale group-hover:grayscale-0">
+                                    <div class="scan-line"></div>
+                                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                                </div>
+                                
+                                <!-- SVG Border Overlay -->
+                                <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none">
+                                    <polygon points="50,0 100,25 100,75 50,100 0,75 0,25" fill="none" stroke="#00f3ff" stroke-width="1" vector-effect="non-scaling-stroke" class="opacity-50 drop-shadow-[0_0_10px_rgba(0,243,255,0.8)]" />
+                                </svg>
+                            </div>
+                            
+                            <!-- Tech Decorations -->
+                            <div class="absolute -top-4 -right-4 w-8 h-8 border-t-2 border-r-2 border-accent"></div>
+                            <div class="absolute -bottom-4 -left-4 w-8 h-8 border-b-2 border-l-2 border-accent"></div>
+                            
+                            <!-- Floating Stats -->
+                            <div class="absolute -right-16 top-1/4 bg-black/90 border-l-2 border-accent px-4 py-2 text-xs font-mono text-accent backdrop-blur-md transform translate-x-4 opacity-0 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-500">
+                                STATUS: ONLINE
+                                <div class="text-[10px] text-gray-400">Loc: IIT KGP</div>
+                            </div>
+                            <div class="absolute -left-16 bottom-1/4 bg-black/90 border-r-2 border-purple-500 px-4 py-2 text-xs font-mono text-purple-400 backdrop-blur-md transform -translate-x-4 opacity-0 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-500 delay-100">
+                                SYSTEM: AGENTIC
+                                <div class="text-[10px] text-gray-400">Lvl: MASTER</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Holographic Skills Section -->
+        <section id="skills" class="px-6 md:px-20 py-24 bg-zinc-900/50 border-y border-white/5 relative">
+            <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wNSkiLz48L3N2Zz4=')] opacity-20"></div>
+            
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-4xl font-display font-bold mb-16 text-center glitch" data-text="SKILL_MATRIX">SKILL_MATRIX</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Column 1: Agentic AI -->
+                    <div class="holo-card p-8 rounded-xl group">
+                        <div class="w-12 h-12 bg-purple-500/20 rounded flex items-center justify-center text-purple-400 mb-6 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-robot text-2xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4 text-purple-300">Agentic AI</h3>
+                        <ul class="space-y-3 font-mono text-sm text-gray-400">
+                            <li class="flex items-center gap-2"><span class="text-purple-500">></span> LangGraph & LangChain</li>
+                            <li class="flex items-center gap-2"><span class="text-purple-500">></span> AutoGPT & BabyAGI</li>
+                            <li class="flex items-center gap-2"><span class="text-purple-500">></span> Multi-Agent Systems</li>
+                            <li class="flex items-center gap-2"><span class="text-purple-500">></span> RAG Architectures</li>
+                        </ul>
+                    </div>
+
+                    <!-- Column 2: GenAI & LLMs -->
+                    <div class="holo-card p-8 rounded-xl group">
+                        <div class="w-12 h-12 bg-accent/20 rounded flex items-center justify-center text-accent mb-6 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-brain text-2xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4 text-accent">Generative AI</h3>
+                        <ul class="space-y-3 font-mono text-sm text-gray-400">
+                            <li class="flex items-center gap-2"><span class="text-accent">></span> LLM Fine-tuning (Qwen, Llama)</li>
+                            <li class="flex items-center gap-2"><span class="text-accent">></span> Stable Diffusion</li>
+                            <li class="flex items-center gap-2"><span class="text-accent">></span> Prompt Engineering</li>
+                            <li class="flex items-center gap-2"><span class="text-accent">></span> HuggingFace Transformers</li>
+                        </ul>
+                    </div>
+
+                    <!-- Column 3: Core Engineering -->
+                    <div class="holo-card p-8 rounded-xl group">
+                        <div class="w-12 h-12 bg-green-500/20 rounded flex items-center justify-center text-green-400 mb-6 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-code text-2xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4 text-green-300">Core Stack</h3>
+                        <ul class="space-y-3 font-mono text-sm text-gray-400">
+                            <li class="flex items-center gap-2"><span class="text-green-500">></span> PyTorch & TensorFlow</li>
+                            <li class="flex items-center gap-2"><span class="text-green-500">></span> AWS SageMaker & GCP</li>
+                            <li class="flex items-center gap-2"><span class="text-green-500">></span> Docker & Kubernetes</li>
+                            <li class="flex items-center gap-2"><span class="text-green-500">></span> Python & C++</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cinematic Projects -->
+        <section id="projects" class="px-6 md:px-20 py-32 bg-black">
+            <h2 class="text-5xl md:text-8xl font-display font-bold mb-20 text-right opacity-50">DEPLOYMENTS</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                
+                <!-- Project 1 -->
+                <a href="https://github.com/hrx000/Image-Depth-completion-MTP-" target="_blank" class="tilt-card group relative h-[500px] rounded-2xl overflow-hidden hoverable border border-white/10">
+                    <!-- GIF Background -->
+                    <div class="absolute inset-0 bg-scan opacity-30 group-hover:opacity-60 transition-opacity duration-500 grayscale group-hover:grayscale-0"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+                    
+                    <div class="relative z-20 h-full p-10 flex flex-col justify-end tilt-inner">
+                        <div class="mb-4">
+                            <span class="bg-accent/20 text-accent border border-accent/50 px-3 py-1 text-xs font-mono uppercase">Computer Vision</span>
+                        </div>
+                        <h3 class="text-4xl font-display font-bold mb-4 group-hover:text-accent transition-colors">Image Depth Completion</h3>
+                        <p class="text-gray-400 max-w-sm mb-6">High-fidelity depth estimation using PET Net + Diffusion models. Achieving SOTA on KITTI datasets.</p>
+                        <div class="flex items-center gap-4 text-sm font-mono text-accent">
+                            <span>// PyTorch</span>
+                            <span>// Research</span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Project 2 -->
+                <a href="https://github.com/hrx000/instance-segmentation-using-MASK-R-CNN" target="_blank" class="tilt-card group relative h-[500px] rounded-2xl overflow-hidden hoverable border border-white/10">
+                    <!-- GIF Background -->
+                    <div class="absolute inset-0 bg-brain opacity-30 group-hover:opacity-60 transition-opacity duration-500 grayscale group-hover:grayscale-0"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+                    
+                    <div class="relative z-20 h-full p-10 flex flex-col justify-end tilt-inner">
+                        <div class="mb-4">
+                            <span class="bg-purple-500/20 text-purple-400 border border-purple-500/50 px-3 py-1 text-xs font-mono uppercase">Medical AI</span>
+                        </div>
+                        <h3 class="text-4xl font-display font-bold mb-4 group-hover:text-purple-400 transition-colors">MRI Segmentation</h3>
+                        <p class="text-gray-400 max-w-sm mb-6">Automated tumor detection and segmentation using Mask R-CNN. Saving radiologist time with 93% accuracy.</p>
+                        <div class="flex items-center gap-4 text-sm font-mono text-purple-400">
+                            <span>// Mask-RCNN</span>
+                            <span>// Healthcare</span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Project 3 -->
+                <a href="https://github.com/hrx000/Effect-of-Tokenization-on-downstream-tasks-with-multinigual-Bert" target="_blank" class="tilt-card group relative h-[400px] rounded-2xl overflow-hidden hoverable border border-white/10">
+                    <!-- GIF Background -->
+                    <div class="absolute inset-0 bg-code opacity-20 group-hover:opacity-50 transition-opacity duration-500 grayscale group-hover:grayscale-0"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+                    
+                    <div class="relative z-20 h-full p-8 flex flex-col justify-end tilt-inner">
+                        <div class="mb-4">
+                            <span class="bg-green-500/20 text-green-400 border border-green-500/50 px-3 py-1 text-xs font-mono uppercase">NLP Research</span>
+                        </div>
+                        <h3 class="text-3xl font-display font-bold mb-2 group-hover:text-green-400 transition-colors">Multilingual Tokenization</h3>
+                        <p class="text-gray-400 text-sm mb-4">Optimizing mBERT for non-English corpora efficiency.</p>
+                    </div>
+                </a>
+
+                <!-- Project 4 -->
+                <a href="https://medium.com/@rohitobrai11" target="_blank" class="tilt-card group relative h-[400px] rounded-2xl overflow-hidden hoverable border border-white/10">
+                    <!-- GIF Background -->
+                    <div class="absolute inset-0 bg-matrix opacity-20 group-hover:opacity-50 transition-opacity duration-500 grayscale group-hover:grayscale-0"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+                    
+                    <div class="relative z-20 h-full p-8 flex flex-col justify-end tilt-inner">
+                        <div class="mb-4">
+                            <span class="bg-white/10 text-white border border-white/30 px-3 py-1 text-xs font-mono uppercase">Writing</span>
+                        </div>
+                        <h3 class="text-3xl font-display font-bold mb-2 group-hover:text-white transition-colors">Agentic AI Frameworks</h3>
+                        <p class="text-gray-400 text-sm mb-4">Deep dive into LangGraph and autonomous enterprise agents.</p>
+                    </div>
+                </a>
+
+            </div>
+        </section>
+
+        <!-- Experience Text Mode -->
+        <section class="px-6 md:px-20 py-24 bg-zinc-900 border-t border-white/5">
+            <h2 class="text-3xl font-mono text-accent mb-12">> EXECUTION_HISTORY</h2>
+            
+            <div class="space-y-2 font-mono text-sm md:text-base">
+                <div class="flex flex-col md:flex-row justify-between border-b border-white/10 py-4 hover:bg-white/5 px-2 transition-colors cursor-crosshair">
+                    <span class="text-white">ParadigmIT :: AI/ML Engineer</span>
+                    <span class="text-gray-500">Jul 2024 - Present</span>
+                </div>
+                <div class="flex flex-col md:flex-row justify-between border-b border-white/10 py-4 hover:bg-white/5 px-2 transition-colors cursor-crosshair">
+                    <span class="text-white">Zclap Inc :: Senior ML Engineer</span>
+                    <span class="text-gray-500">Jan - Jun 2024</span>
+                </div>
+                <div class="flex flex-col md:flex-row justify-between border-b border-white/10 py-4 hover:bg-white/5 px-2 transition-colors cursor-crosshair">
+                    <span class="text-white">Meta Brix Labs :: CV Research Engineer</span>
+                    <span class="text-gray-500">Mar - Dec 2023</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="py-24 px-6 md:px-20 text-center relative overflow-hidden">
+            <div class="absolute inset-0 bg-accent/5 blur-3xl rounded-full scale-50 opacity-20 pointer-events-none"></div>
+            
+            <h2 class="text-4xl md:text-7xl font-display font-bold mb-8">READY TO DEPLOY?</h2>
+            <p class="text-gray-400 mb-12 max-w-xl mx-auto">Open for collaborations on Agentic Systems, LLM Finetuning, and Computer Vision projects.</p>
+            
+            <a href="mailto:rohitobrai11@gmail.com" class="inline-block px-10 py-4 bg-white text-black font-bold tracking-widest hover:bg-accent hover:scale-105 transition-all">
+                INITIATE_CONTACT
+            </a>
+
+            <div class="mt-20 flex justify-center gap-8 text-2xl text-gray-500">
+                <a href="https://github.com/hrx000" class="hover:text-white transition-colors"><i class="fab fa-github"></i></a>
+                <a href="https://linkedin.com/in/rohit-kumar-856581181" class="hover:text-white transition-colors"><i class="fab fa-linkedin"></i></a>
+                <a href="https://medium.com/@rohitobrai11" class="hover:text-white transition-colors"><i class="fab fa-medium"></i></a>
+            </div>
+            
+            <p class="mt-8 text-xs font-mono text-gray-600">SYSTEM STATUS: ONLINE // © 2024 ROHIT KUMAR</p>
+        </footer>
+
+    </main>
+
+    <!-- Interactive Scripts -->
+    <script>
+        // Mobile Menu Toggle
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const icon = mobileBtn.querySelector('i');
+
+        mobileBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            if (mobileMenu.classList.contains('hidden')) {
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            } else {
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-times');
+            }
+        });
+
+        // Close menu when clicking a link
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            });
+        });
+
+        // 1. Boot Sequence
+        const bootScreen = document.getElementById('boot-screen');
+        const bootLog = document.getElementById('boot-log');
+        const logs = [
+            "INITIALIZING_KERNEL...",
+            "LOADING_MODULES: [CV, NLP, AGENTIC_AI]...",
+            "CONNECTING_TO_NEURAL_NET...",
+            "ACCESS_GRANTED: USER_ROHIT_KUMAR...",
+            "SYSTEM_ONLINE."
+        ];
+
+        let logIndex = 0;
+        
+        function typeLog() {
+            if (logIndex < logs.length) {
+                const p = document.createElement('div');
+                p.textContent = "> " + logs[logIndex];
+                bootLog.appendChild(p);
+                logIndex++;
+                setTimeout(typeLog, 300); // Speed of typing
+            } else {
+                setTimeout(() => {
+                    bootScreen.style.transition = "opacity 1s ease";
+                    bootScreen.style.opacity = "0";
+                    setTimeout(() => bootScreen.style.display = "none", 1000);
+                }, 800);
+            }
+        }
+        
+        window.addEventListener('load', typeLog);
+
+        // 2. Custom Cursor & Hover
+        const cursor = document.getElementById('cursor');
+        const hoverables = document.querySelectorAll('.hoverable');
+
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        hoverables.forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hovered'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hovered'));
+        });
+
+        // 3. 3D Tilt Effect
+        document.querySelectorAll('.tilt-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateX = ((y - centerY) / centerY) * -10; 
+                const rotateY = ((x - centerX) / centerX) * 10;
+
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0)';
+            });
+        });
+
+        // 4. Neural Particle Network
+        const canvasContainer = document.getElementById('canvas-container');
+        const canvas = document.createElement('canvas');
+        canvasContainer.appendChild(canvas);
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        let particles = [];
+        
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.size = Math.random() * 2 + 1;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < 0 || this.y > height) this.vy *= -1;
+            }
+            draw() {
+                ctx.fillStyle = 'rgba(0, 243, 255, 0.5)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 40; i++) particles.push(new Particle());
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+                for (let j = i; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 150) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(0, 243, 255, ${0.15 - dist/1000})`;
+                        ctx.lineWidth = 1;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+    </script>
+</body>
+</html>
